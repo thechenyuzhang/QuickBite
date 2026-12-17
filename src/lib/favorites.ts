@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { isDemoMode } from './api'
+import { parseFavoriteIds } from './favorite-ids'
 const key = `quickbite:saved-restaurants:${isDemoMode ? 'demo' : 'live'}`
 const listeners = new Set<() => void>()
 let saved: number[] = []
 try {
-  const value: unknown = JSON.parse(localStorage.getItem(key) || '[]')
-  if (Array.isArray(value)) saved = value.filter((id): id is number => typeof id === 'number')
+  saved = parseFavoriteIds(localStorage.getItem(key))
 } catch {
   /* Storage is optional. */
 }

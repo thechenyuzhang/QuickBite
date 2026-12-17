@@ -32,3 +32,14 @@ yarn-error.log*
 # Local deployment-tool checks
 __pycache__/
 *.pyc
+
+# Local development files
+node_modules/
+.eslintcache
+*.py[cod]
+.venv/
+.pytest_cache/
+.env.*
+!.env.example
+!.env.sample
+!.env.demo

@@ -4,6 +4,20 @@ A responsive food ordering frontend built with React, TypeScript, Vite, React Ro
 
 This repository contains the frontend. It integrates with the existing Java and Spring Boot REST API secured by Spring Security, with Spring Data JDBC and PostgreSQL / AWS RDS on the backend. The backend API and database are unchanged by this migration.
 
+## Choose a checkout path
+
+For a first review, run `npm ci` and `npm run dev:demo`. Sign in, add one item twice, open the cart and check the subtotal before placing a demo order. This exercises the interface without a restaurant account. An order in this mode has no fulfillment or payment effect.
+
+| What you want to check                | Command            | Where state lives                      |
+| ------------------------------------- | ------------------ | -------------------------------------- |
+| Explore menus and cart interactions   | `npm run dev:demo` | Demo implementation in the browser     |
+| Inspect HTTP requests and login state | `npm run dev:mock` | Local mock process, reset on restart   |
+| Validate the integration              | `npm run dev`      | A separately configured Spring service |
+
+Saved restaurants use a browser-local list for demo mode and another for the regular client. The mock and live client can share the regular list on the same origin. This convenience feature is device-specific and does not identify the signed-in customer. To check an account boundary, inspect the server-backed cart and session separately.
+
+For a change to order handling, include the request shape, expected cart state on failure and a regression test using a fixture. [API tests](src/lib/api.test.ts) are the starting point for client behavior. Use a disposable test backend for live verification.
+
 ## Interface preview
 
 The interface puts search, cuisine filters, and restaurant listings first. A single top navigation replaces the sidebar; compact menu rows, a focused checkout summary, and single-column account forms keep the ordering flow straightforward on desktop and mobile. Food photography and a restrained green accent provide visual identity without promotional panels. See the [layout reference notes](docs/layout-references.md) for the public ordering sites that informed the structure.
