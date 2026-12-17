@@ -1,10 +1,14 @@
-# QuickBite
+# QuickBite · What survives a change of account?
 
-A responsive food ordering frontend built with React, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, and shadcn/ui. Browse restaurants and menus, search for a meal, create an account, sign in, review your cart, place an order, and log out or switch accounts. UI primitives are installed from the official shadcn registry and customized locally; see their [source and customization notes](src/components/ui/README.md).
+A diner saves a restaurant, adds an item twice and switches accounts. The cart and the saved restaurant look like parts of the same order. They have different owners.
 
-This repository contains the frontend. It integrates with the existing Java and Spring Boot REST API secured by Spring Security, with Spring Data JDBC and PostgreSQL / AWS RDS on the backend. The backend API and database are unchanged by this migration.
+[![QuickBite restaurant discovery in the desktop demo](docs/screenshots/quickbite-desktop.png)](docs/screenshots/quickbite-desktop.png)
 
-## Choose a checkout path
+[Mobile preview](docs/screenshots/quickbite-mobile.png) · [API tests](src/lib/api.test.ts) · [Interface components](src/components/ui/README.md)
+
+## One cart, three ways to inspect it
+
+The React and TypeScript frontend uses TanStack Query and the existing Spring Boot API. Device-local favorites can persist across account changes. The regular client and mock can share a list on the same origin. Demo mode uses its own list. To assess session isolation, follow the authenticated cart instead.
 
 For a first review, run `npm ci` and `npm run dev:demo`. Sign in, add one item twice, open the cart and check the subtotal before placing a demo order. This exercises the interface without a restaurant account. An order in this mode has no fulfillment or payment effect.
 
@@ -14,9 +18,8 @@ For a first review, run `npm ci` and `npm run dev:demo`. Sign in, add one item t
 | Inspect HTTP requests and login state | `npm run dev:mock` | Local mock process, reset on restart   |
 | Validate the integration              | `npm run dev`      | A separately configured Spring service |
 
-Saved restaurants use a browser-local list for demo mode and another for the regular client. The mock and live client can share the regular list on the same origin. This convenience feature is device-specific and does not identify the signed-in customer. To check an account boundary, inspect the server-backed cart and session separately.
-
-For a change to order handling, include the request shape, expected cart state on failure and a regression test using a fixture. [API tests](src/lib/api.test.ts) are the starting point for client behavior. Use a disposable test backend for live verification.
+<details>
+<summary>Desktop and mobile design decisions</summary>
 
 ## Interface preview
 
@@ -25,6 +28,11 @@ The interface puts search, cuisine filters, and restaurant listings first. A sin
 [Desktop preview](docs/screenshots/quickbite-desktop.png) · [Mobile preview](docs/screenshots/quickbite-mobile.png)
 
 Screenshots use demo data. Sample photography loads from Unsplash and typography from Google Fonts, with local font and image fallbacks when those services are unavailable. Live menus and prices come from the existing API.
+
+</details>
+
+<details>
+<summary>Local setup and environment settings</summary>
 
 ## Run locally
 
@@ -75,6 +83,11 @@ For real backend setup and read-only connectivity checks, see [Live backend inte
 
 Vite exposes `VITE_*` values to the browser bundle. Do not put credentials or secrets in these variables. Changing them requires a rebuild. `BACKEND_ORIGIN` is a server-side runtime setting and does not require rebuilding the frontend.
 
+</details>
+
+<details>
+<summary>Spring API contract and session behavior</summary>
+
 ## Existing API contract
 
 Frontend requests are made with credentials enabled. The same-origin proxy keeps browser routes such as `/login` and `/cart` separate from the backend routes with those names.
@@ -101,6 +114,11 @@ Confirmed account changes notify other live tabs to discard their old identity a
 The default logout route is `POST /logout`, following [Spring Security's standard logout behavior](https://docs.spring.io/spring-security/reference/servlet/authentication/logout.html). This is a frontend integration default, not a claim that the unavailable backend configuration has been inspected. Set `VITE_LOGOUT_PATH` if the existing service uses a different route. The client forwards an existing readable `XSRF-TOKEN` cookie as `X-XSRF-TOKEN` when present. The backend's configured logout and CSRF behavior still needs to be validated against the live service; no backend configuration is changed here.
 
 For a cross-origin `VITE_API_BASE_URL`, the existing backend must already support credentialed CORS for the exact frontend origin and appropriate session-cookie settings. The provided same-origin proxy avoids requiring cross-origin browser requests. Host-only session cookies work through the proxy; a backend that explicitly pins cookie `Domain` or a restrictive `Path` requires matching existing deployment configuration.
+
+</details>
+
+<details>
+<summary>Validation commands and release reference</summary>
 
 ## Validation
 
@@ -147,3 +165,5 @@ To deploy this frontend using the requested AWS stack:
 The frontend does not connect directly to PostgreSQL or RDS. Database credentials belong in the existing backend configuration. The [AWS deployment guide](docs/aws-deployment.md) includes an executable deployment script and a manual GitHub Actions workflow for ECR and App Runner. These support explicit environment selection and preflight checks; no live deployment is implied by their presence.
 
 References: [Nginx container configuration](https://hub.docker.com/_/nginx), [Nginx proxy URI handling](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass), and [App Runner services from ECR images](https://docs.aws.amazon.com/apprunner/latest/dg/service-source-image.html).
+
+</details>
